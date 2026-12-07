@@ -1,0 +1,165 @@
+NOTE: SEE cmd/memo for sample commands
+
+******************************
+***** Mon Dec 7, 2026
+
+REGRESSION TESTS added (see README (5)):
+  make check  (or make check-quiet)   -- 10 tests, about 3 seconds
+  check/testsGenEigs   : list of tests (square O2/O4, Neumann, Sommerfeld (complex), disk O2/O4, cic O2/O4, cic O4 orthogonalize, box)
+  check/checkGenEigs.p : perl driver, ./checkGenEigs.p [-replace] <name>
+  check/results        : reference check files (*.check) and output (*.out)
+  New genEigs option: -checkFile=<name> writes a check file.
+  NOTES: 
+   - On coarse overset grids pairs of symmetric eigenvalues split by about 1e-5 and with -orthogonalize=1
+     these are grouped as multiple eigenvalues and the combined eigenvectors have residuals of about 1e-6
+     (up to 3e-3 on sice2.order2). So most overset tests use -orthogonalize=0. cicO4Orth may be platform sensitive.
+   - Order 4 square: -discreteEigenvalues=1 is not exact at order 4 (errors 1e-6 to 4e-4).
+
+
+Claude:
+me> The next goal is to add the interface equations to the genEigs program that is found in the ~/Dropbox/research/eigSolvers folder. But first I would like to add regression tests. Have a look at the project and make a plan to add regression tests.
+  Sample runs appear in eigSolvers/cmd/memo, newest runs near the top.
+
+Here's a plan for genEigs regression tests. genEigs doesn't write any machine-readable results yet, so step 1 is a small code change; the rest copies the setup cgwave already uses in checkEigen/.
+
+Plan: regression tests for genEigs
+
+1. genEigs writes a check file
+
+- Add a -checkFile=<name> option in genEigs.bC. The default is empty, which writes nothing.
+- When it is set, write the file at the end of the existing results block, after the ==== SUMMARY print near line 1531. The file uses the key=value; format that checkCompare.pm already understands:
+# Check file for genEigs, grid=square32.order2, <date>
+grid=square32.order2;
+problem=laplace;
+eigCase=square;
+orderOfAccuracy=2;
+solveComplex=0;
+orthogonalize=1;
+numEigsRequested=64;
+numEigsComputed=64;
+maxEigErr= 1.62e-15;        (only when eigenvalues are known)
+maxEvectErr= 1.46e-11;      (only when eigenvectors are known)
+maxResidual= 1.54e-11;
+maxResidualBC= 0.00e+00;
+multiplicities=[1,2,2,1,...];
+eigenvalues=[ 1.97233596e+01, ... ];     (imaginary parts too when solveComplex=1)
+- The check file deliberately leaves out eigenvector values. Within a repeated eigenvalue the basis and signs are arbitrary, so they aren't reproducible. Exact-solution errors, residuals and multiplicities cover the eigenvectors instead.
+- Print eigenvalues to about 9 significant digits. At -tol=1e-12 that is well above convergence noise, so checkCompare's ±1.5-in-the-last-digit rule is safe.
+- Add -checkFile to cmd/eigs.cmd, so the "check" command or the exit path writes the file without needing a show or MATLAB file.
+
+2. New eigSolvers/check/ folder
+
+The Makefile already refers to a check/ folder for the old checkCheckFiles.
+- check/checkGenEigs.p: adapted from cgwave/checkEigen/checkEigen.p, with the program set to ../bin/genEigs and the check file to genEigs.check.
+- check/checkCompare.pm: a copy of cgwave/checkCommon/checkCompare.pm. eigSolvers is a separate repo, so it can't load the cgwave copy by path.
+  - Add numEigsComputed to the iteration keys, so a change there only gives a warning.
+  - The rule that matches keys containing err or res already handles roundoff-level errors and residuals.
+- check/testsGenEigs: the program name, the check-file name, then one line per test (name.check eigs.cmd args…).
+- check/Makefile: targets check, check-quiet and replace, plus buildGrids. That target builds any grids not already in $Overture/sampleGrids, using ogen with squareArg, cicArg and similar.
+- check/results/: the reference .check files and .out logs.
+- Top-level Makefile: add check: and check-quiet: targets.
+
+3. Initial test set
+
+Small and fast, aiming for a few seconds each and under about a minute in total. Most cases have exact answers so the checks mean something:
+
+┌──────────────────────────┬─────────────────────────────────────────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│           Test           │                                  Grid                                   │                                                               What it covers                                                                │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ squareO2                 │ square32.order2, 64 eigenvalues, -eigCase=square -discreteEigenvalues=1 │ Exact discrete eigenvalues and vectors, orthogonalization of repeated eigenvalues                                                           │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ squareO4                 │ square32.order4, 32 eigenvalues                                         │ Fourth order                                                                                                                                │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ diskO2                   │ sice2 or sice4 order 2, -eigCase=disk                                   │ Curvilinear overset grid, Bessel-zero eigenvalues                                                                                           │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ cicO2, cicO4             │ cice2.order2 and order4, 32 eigenvalues                                 │ Overset grid with no exact solution: residuals and eigenvalues only. These grids already produce the eigenvectors used by the cgwave tests. │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ squareNeumann (optional) │ square32, -bc1=n                                                        │ Neumann BC path                                                                                                                             │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ squareSF (optional)      │ Small waveguide, -rbc=SF -solveComplex=1                                │ Complex Sommerfeld path (fillMatrixLaplacianComplex)                                                                                        │
+├──────────────────────────┼─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ box (optional)           │ box8.order2, -eigCase=box                                               │ 3D, if it's fast enough                                                                                                                     │
+└──────────────────────────┴─────────────────────────────────────────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Note on cic: the cice2.order2 log in cmd/memo shows nearly repeated eigenvalue pairs, for example 3.934737 and 3.934802 with a residual of 5.6e-7. Those pairs converge to only about 1e-6 and could make an eigenvalue check flaky. For the cic tests I would either use fewer eigenvalues, or check only the well-converged ones by comparing the residual and numEigsComputed while relaxing the eigenvalue tolerance. I'll check how stable they are across repeated runs before fixing the test list.
+
+4. Tests for the interface work later
+
+These are worth having as targets when the interface equations go in:
+- Two-domain grid with identical materials (for example twoSquaresInterface): the eigenvalues must match the single-grid rectangle exactly.
+- Two materials with different wave speeds on [−1,1]×[0,1]: the eigenfunctions separate into piecewise sines in x times sin(nπy). The eigenvalues come from a 1D transcendental equation, so an exact-eigenvalue case (eigCase=twoSquaresInterface) can be added to genEigs.
+- innerOuter disk-in-disk: the eigenvalues come from Bessel-function matching across the interface.
+
+5. Documentation
+
+- Add a short "Regression tests" section to the README covering make check and how to use -replace.
+- Add a pointer in memo.
+
+Order of work
+
+1. Add -checkFile to genEigs and eigs.cmd, then build.
+2. Create check/ with the script, the copied checkCompare.pm, the tests file and the Makefile.
+3. Run the candidate tests, time them, and check that the eigenvalues are stable across runs.
+4. Generate the reference check files with -replace, then run make check.
+5. Update the README and memo.
+
+Should I go ahead with steps 1–4, starting with the square and disk tests and adding cic once I've confirmed it is stable?
+
+
+I've done steps 1–4: genEigs now writes a check file, and there's a new regression suite in eigSolvers/check/. All 10 tests pass via make check (about 3 s in total), and a wrong reference eigenvalue I planted on purpose was caught. So far this is only tested on this Mac, and nothing is committed.
+
+1. genEigs check-file output (src/genEigs.bC)
+- The new option -checkFile=<name> writes a key=value; file when the run finishes: grid, problem, eigCase, order, solveComplex, orthogonalize, rbc, requested and computed counts, maxEigErr and maxEvectErr (when an exact solution is known), maxResidual, maxResidualBC, multiplicities, and the eigenvalues (with imaginary parts when solveComplex=1).
+- Only the requested number of eigenvalues is written. SLEPc often returns more than requested (78 for 64 on the square), and that count could vary between machines. A change in the computed count only gives a warning.
+- I left cmd/eigs.cmd unchanged. The option is passed on the command line, so the file is written without a show or MATLAB file.
+
+2. Test suite (check/)
+- checkGenEigs.p: a slimmed-down driver. Run one test with ./checkGenEigs.p squareO2; add -replace to regenerate its reference file.
+- checkCompare.pm: a copy of the cgwave one, so the same comparison rules apply. The header notes it must be kept in sync with cgwave.
+- testsGenEigs: the test list.
+- Makefile: targets check, check-quiet and replace. It builds the grids with ogen from $Overture/sampleGrids, so the suite doesn't depend on your local grids folder. ogen returns a non-zero status even when it succeeds, so the rules check that the grid file exists instead.
+- results/: the reference .check files and .out logs.
+- Top-level Makefile: make check and make check-quiet now run the suite. These replace the old checkCheckFiles target, which pointed to a source file that doesn't exist.
+
+3. Tests (10 total)
+
+┌────────────────┬────────────────────────────────────────────────────────────────────────┐
+│      Test      │                             What it covers                             │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ squareO2       │ Exact discrete eigenpairs, repeated eigenvalues with orthogonalization │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ squareO4       │ Fourth order, compared with the exact eigenvalues                      │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ squareNeumann  │ Neumann BCs                                                            │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ squareSF       │ Sommerfeld waveguide, complex eigenvalues                              │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ diskO2, diskO4 │ Overset disk, compared with Bessel eigenpairs                          │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ cicO2, cicO4   │ Overset grid with no exact solution                                    │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ cicO4Orth      │ Orthogonalization on an overset grid                                   │
+├────────────────┼────────────────────────────────────────────────────────────────────────┤
+│ boxO2          │ 3D, exact discrete eigenpairs                                          │
+└────────────────┴────────────────────────────────────────────────────────────────────────┘
+
+Findings that shaped the test choices:
+- Coarse overset grids: symmetric eigenvalue pairs split by about 1e-5. With -orthogonalize=1 they are grouped as repeated eigenvalues, and the second vector of each pair ends up with a residual of about 1e-6 (as large as 3e-3 on the order-2 disk). This also happens in your cic run in cmd/memo. Those residuals depend on which vectors SLEPc returns, so they may not be the same on another machine. For that reason the disk and cic tests use -orthogonalize=0, which gives residuals around 1e-12. Only cicO4Orth tests orthogonalization on an overset grid, and it is the most likely test to fail somewhere else.
+- squareO4 with -discreteEigenvalues=1: the order-4 discrete formula isn't exact (errors of 1e-6 to 4e-4). With 32 eigenvalues the last pair was matched to the wrong exact eigenvalue, giving an eigenvector error of 1.0. The test uses -discreteEigenvalues=0 and 24 eigenvalues instead.
+- squareSF: the order of each complex-conjugate pair could swap on another platform.
+- Repeated runs on this machine gave identical check files.
+
+To commit: check/{Makefile,checkGenEigs.p,checkCompare.pm,testsGenEigs}, check/results/*.check (the .out files are optional), plus the edits to src/genEigs.bC, src/genEigs.C and the top-level Makefile. The built grids in check/grids/ and check/debug/ don't need to be committed.
+
+Step 5, the README and memo notes, is still to do.
+
+
+*******************************
+**** Sat/Sun Oct 25/26, 2025
+
+Added eigSolvers to github -- see setupReminders
+
+
+
+Start to compile in parallel
+

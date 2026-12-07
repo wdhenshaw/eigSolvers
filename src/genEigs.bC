@@ -14,6 +14,7 @@ static char help[] = "Compute some  eigenvalues\n";
 
 
 #include "mpi.h"
+#include <ctime>
 #include "Overture.h"
 
 #include "display.h"
@@ -479,6 +480,7 @@ int main(int argc,char **argv)
   aString nameOfGridFile="square32.order2.hdf";
 
   aString tableFileName = "genEigsTable"; // name of LaTeX file with table of results 
+  aString checkFileName = "";             // if not blank, write a check file for regression tests 
 
   aString evFileName = "none";    // file holding existing eigenvectors 
 
@@ -572,6 +574,7 @@ int main(int argc,char **argv)
      "                            e.g. -matlab=diskG4Order2\n"
      "   -table=nameOfTableFile : name of file holding a LaTeX table of results, \n"
      "                            e.g. -table=square32Order4Table.\n"
+     "   -checkFile=name : write a check file (for regression tests) with this name, e.g. -checkFile=genEigs.check\n"
      "   -show=showFileName : save results to a show file with this name. e.g. -show=myShowFile.show \n"
      "                        (use plotStuff to display results from the show file).\n" 
      "   -evFile=evFileName  : read eigenvectors from a show file.\n" 
@@ -621,6 +624,11 @@ int main(int argc,char **argv)
         matlabFileName = arg(len,arg.length()-1);
         printF("Setting matlabFileName=[%s.m]\n",(const char*)matlabFileName);
       } 
+      else if( (len=arg.matches("-checkFile="))  )
+      {
+        checkFileName = arg(len,arg.length()-1);
+        printF("Setting checkFileName=[%s] (check file for regression tests)\n",(const char*)checkFileName);
+      }
       else if( (len=arg.matches("-table="))  )
       {
         tableFileName = arg(len,arg.length()-1);
@@ -870,6 +878,7 @@ int main(int argc,char **argv)
   
   if( numEigenVectors<0 )
     numEigenVectors=numEigenValues; // May 4, 2023
+  const int numEigsRequested = numEigenValues; // save since numEigenValues is changed to the number converged
 
   GenericGraphicsInterface & gi = *Overture::getGraphicsInterface("genEigs",plotOption,argc,argv);
   PlotStuffParameters psp;
@@ -1532,6 +1541,54 @@ int main(int argc,char **argv)
       printF(" max-residual = %8.2e\n",maxResMax);
 
       printF("\n Wrote file [%s]\n",(const char*)tableFileName);
+
+      if( checkFileName != "" )
+      {
+        // ---- Write a check file for regression tests (Dec 7, 2026) ----
+        //  Eigenvector values are NOT saved since they are not unique (sign, basis for multiple eigs).
+        FILE *checkFile = fopen((const char*)checkFileName,"w" ); 
+        if( checkFile==NULL )
+        {
+          printF("genEigs:ERROR: unable to open the check file [%s]\n",(const char*)checkFileName);
+        }
+        else
+        {
+          time_t now = std::time(NULL);
+          aString date = ctime(&now); date = date(0,date.length()-2); // remove newline
+          const Real maxResbc = numEigenVectors>0 ? max(resbcMax) : 0.;
+          fPrintF(checkFile,"# Check file for genEigs, grid=%s, %s\n",(const char*)gridNameNoPrefix,(const char*)date);
+          fPrintF(checkFile,"grid=%s;\n",(const char*)gridNameNoPrefix);
+          fPrintF(checkFile,"problem=%s;\n",(const char*)problem);
+          fPrintF(checkFile,"eigCase=%s;\n",(const char*)eigCase);
+          fPrintF(checkFile,"orderOfAccuracy=%d;\n",orderOfAccuracy);
+          fPrintF(checkFile,"solveComplex=%d;\n",solveComplex);
+          fPrintF(checkFile,"orthogonalize=%d;\n",(int)orthogonalize);
+          fPrintF(checkFile,"rbc=%s;\n",(const char*)rbcName);
+          fPrintF(checkFile,"numEigsRequested=%d;\n",numEigsRequested);
+          fPrintF(checkFile,"numEigsComputed=%d;\n",numEigenVectors);
+          if( eigenValuesAreKnown )
+            fPrintF(checkFile,"maxEigErr=%9.2e;\n",maxRelErr);
+          if( eigenVectorsAreKnown )
+            fPrintF(checkFile,"maxEvectErr=%9.2e;\n",maxEvectErr);
+          fPrintF(checkFile,"maxResidual=%9.2e;\n",maxResMax);
+          fPrintF(checkFile,"maxResidualBC=%9.2e;\n",maxResbc);
+          // Only save the requested number of eigenvalues since the number converged may vary 
+          const int numEigsSave = min(numEigsRequested,numEigenVectors);
+          fPrintF(checkFile,"multiplicities=[");
+          for( int i=0; i<numEigsSave; i++ )
+            fPrintF(checkFile,"%d%s",eigMultiplicity(i),(i<numEigsSave-1 ? "," : "];\n"));
+          fPrintF(checkFile,"eigenvalues=[\n");
+          for( int i=0; i<numEigsSave; i++ )
+          {
+            fPrintF(checkFile,"%16.9e",eig(0,i));
+            if( solveComplex )
+              fPrintF(checkFile," %+16.9e",eig(1,i));  // imaginary part
+            fPrintF(checkFile,"%s",(i<numEigsSave-1 ? " ,\n" : " ];\n"));
+          }
+          fclose(checkFile);
+          printF(" Wrote check file [%s]\n",(const char*)checkFileName);
+        }
+      }
     }   
     else if( answer=="save show file" ) 
     {

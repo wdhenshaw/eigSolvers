@@ -1,0 +1,32 @@
+# Check file for genEigs, grid=sice2.order2.hdf, Mon Dec  7 08:04:14 2026
+grid=sice2.order2.hdf;
+problem=laplace;
+eigCase=disk;
+orderOfAccuracy=2;
+solveComplex=0;
+orthogonalize=0;
+rbc=EM;
+numEigsRequested=16;
+numEigsComputed=17;
+maxEigErr= 1.30e-02;
+maxEvectErr= 6.95e-03;
+maxResidual= 2.68e-11;
+maxResidualBC= 0.00e+00;
+multiplicities=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+eigenvalues=[
+ 5.777348788e+00 ,
+ 1.464580528e+01 ,
+ 1.464595874e+01 ,
+ 2.624910550e+01 ,
+ 2.627559841e+01 ,
+ 3.031468634e+01 ,
+ 4.045336513e+01 ,
+ 4.045605420e+01 ,
+ 4.881008782e+01 ,
+ 4.881070851e+01 ,
+ 5.710828046e+01 ,
+ 5.711423459e+01 ,
+ 6.995254525e+01 ,
+ 7.011599943e+01 ,
+ 7.391532943e+01 ,
+ 7.614331012e+01 ];

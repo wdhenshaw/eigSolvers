@@ -1,0 +1,30 @@
+# Check file for genEigs, grid=square32.order2.hdf, Mon Dec  7 08:04:14 2026
+grid=square32.order2.hdf;
+problem=laplace;
+eigCase=none;
+orderOfAccuracy=2;
+solveComplex=0;
+orthogonalize=1;
+rbc=EM;
+numEigsRequested=16;
+numEigsComputed=18;
+maxResidual= 4.01e-11;
+maxResidualBC= 0.00e+00;
+multiplicities=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+eigenvalues=[
+ 1.232858547e+01 ,
+ 3.202818737e+01 ,
+ 4.181865143e+01 ,
+ 6.151825333e+01 ,
+ 7.123767323e+01 ,
+ 9.065309811e+01 ,
+ 1.007277392e+02 ,
+ 1.103527000e+02 ,
+ 1.295794343e+02 ,
+ 1.495621859e+02 ,
+ 1.583616231e+02 ,
+ 1.590695002e+02 ,
+ 1.780612250e+02 ,
+ 2.064916075e+02 ,
+ 2.079039469e+02 ,
+ 2.172707109e+02 ];

@@ -1,0 +1,42 @@
+#
+# REGRESSION TESTS FOR genEigs
+#     Run all tests with "make" (or ./checkGenEigs.p) in this folder.
+#     Run one test with:      ./checkGenEigs.p squareO2
+#     Replace a check file:   ./checkGenEigs.p -replace squareO2
+#
+# Format: the first non-comment line is the executable, then lines
+#     name.check  commandFile  [options]
+# The option -checkFile=genEigs.check is added by checkGenEigs.p.
+#
+# NOTES:
+#  - Grids are built in grids/ by the Makefile (make buildGrids).
+#  - On coarse overset grids (disk, cic) symmetric pairs of eigenvalues split by about 1e-5.
+#    With -orthogonalize=1 these are grouped as multiple eigenvalues and the residuals of
+#    the combined eigenvectors are about 1e-6, which may be sensitive to the platform.
+#    For this reason most overset tests use -orthogonalize=0; cicO4Orth tests the orthogonalize option.
+#
+../bin/genEigs
+#
+# Square, order 2, exact discrete eigenpairs, multiple eigenvalues (orthogonalize)
+squareO2.check  ../cmd/eigs.cmd -problem=laplace -eigCase=square -discreteEigenvalues=1 -g=grids/square32.order2 -numEigenValues=64 -tol=1e-12 -bc1=d -orthogonalize=1 -matlab=0 -go=go
+#
+# Square, order 4, compare to continuous eigenpairs
+squareO4.check  ../cmd/eigs.cmd -problem=laplace -eigCase=square -discreteEigenvalues=0 -g=grids/square32.order4 -numEigenValues=24 -tol=1e-12 -bc1=d -orthogonalize=1 -matlab=0 -go=go
+#
+# Square, Neumann BCs
+squareNeumann.check  ../cmd/eigs.cmd -problem=laplace -eigCase=none -g=grids/square32.order2 -numEigenValues=16 -shift=-1 -tol=1e-12 -bc1=n -orthogonalize=1 -matlab=0 -go=go
+#
+# Square wave-guide, Sommerfeld radiation BCs, complex eigenvalues
+squareSF.check  ../cmd/eigs.cmd -problem=laplace -eigCase=none -g=grids/square32.order2 -numEigenValues=16 -tol=1e-12 -bc1=r -bc2=r -bc3=d -bc4=d -rbc=SF -solveComplex=1 -orthogonalize=0 -matlab=0 -go=go
+#
+# Disk (overset), compare to Bessel eigenpairs
+diskO2.check  ../cmd/eigs.cmd -problem=laplace -eigCase=disk -g=grids/sice2.order2 -numEigenValues=16 -tol=1e-12 -bc1=d -orthogonalize=0 -matlab=0 -go=go
+diskO4.check  ../cmd/eigs.cmd -problem=laplace -eigCase=disk -g=grids/sice2.order4 -numEigenValues=32 -tol=1e-12 -bc1=d -orthogonalize=0 -matlab=0 -go=go
+#
+# Circle in a channel (overset), no exact solution
+cicO2.check  ../cmd/eigs.cmd -problem=laplace -eigCase=none -g=grids/cice2.order2 -numEigenValues=32 -shift=-1 -tol=1e-12 -orthogonalize=0 -matlab=0 -go=go
+cicO4.check  ../cmd/eigs.cmd -problem=laplace -eigCase=none -g=grids/cice2.order4 -numEigenValues=32 -shift=-1 -tol=1e-12 -orthogonalize=0 -matlab=0 -go=go
+cicO4Orth.check  ../cmd/eigs.cmd -problem=laplace -eigCase=none -g=grids/cice2.order4 -numEigenValues=32 -shift=-1 -tol=1e-12 -orthogonalize=1 -matlab=0 -go=go
+#
+# Box (3D), exact discrete eigenpairs
+boxO2.check  ../cmd/eigs.cmd -problem=laplace -eigCase=box -discreteEigenvalues=1 -g=grids/box1.order2 -numEigenValues=16 -tol=1e-12 -bc1=d -orthogonalize=1 -matlab=0 -go=go

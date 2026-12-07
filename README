@@ -83,6 +83,24 @@ Eigenvalue  76 : k=  998.37835520 + (-0.0e+00) i lam=sqrt(k)=   31.59712574, eig
 (4c) To plot the eigenvectors use (Overture/bin/plotStuff) 
     plotStuff square32O2Ev64.show to view eigenvectors 
 
+(5) Regression tests
+
+  From the top-level folder (or in the check folder) type
+
+     make check           (or "make check-quiet" for terse output)
+
+  This builds the grids used by the tests (with ogen, in check/grids), runs the tests listed
+  in check/testsGenEigs and compares the results to the reference check files in check/results.
+  Each test is run with the option -checkFile=genEigs.check which causes genEigs to save a summary
+  (eigenvalues, multiplicities, max errors and residuals) that is compared with check/checkCompare.pm
+  (tolerant comparison allowing for round-off differences).
+
+  In the check folder:
+     ./checkGenEigs.p squareO2              : run one test
+     ./checkGenEigs.p -replace squareO2     : replace the reference check file for one test
+     make replace                           : replace all reference check files
+  The output from each run is saved in check/results/<name>.out
+
 (6) 
    See cmd/memo for more sample commands 
 

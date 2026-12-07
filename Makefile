@@ -11,7 +11,11 @@
 #
 
 all = genEigs
-all: $(all);
+all: $(all)
+	@echo "------------------------------------------------------------------"
+	@echo " Built bin/genEigs. To run the regression tests type: make check"
+	@echo "   (or 'make check-quiet' for terse output, see check/testsGenEigs)"
+	@echo "------------------------------------------------------------------"
 
 
 include ${Overture}/make.options
@@ -263,9 +267,12 @@ FOBJO =  obj/rjbesl.o obj/rybesl.o
 #         obj/advWave2dOrder2r.o obj/advWave2dOrder2c.o obj/advWave2dOrder4r.o obj/advWave2dOrder4c.o 
 
 
-# For regression tests: (Note: the master version of checkCheckFiles is in cg/common/src --> could move to Overture)
-checkCheckFiles = obj/checkCheckFiles.o 
-checkCheckFiles: $(checkCheckFiles); $(CXX) $(CCFLAGS) -o check/checkCheckFiles $(checkCheckFiles) $(LIBS)
+# --- Regression tests (see check/testsGenEigs) ---
+check: genEigs
+	$(MAKE) -C check check
+check-quiet: genEigs
+	$(MAKE) -C check check-quiet
+.PHONY: check check-quiet
 
 # --- genEigs solver ---
 genEigsFiles = $(OBJC) $(OBJO) $(FNOBJO) $(FOBJO)
