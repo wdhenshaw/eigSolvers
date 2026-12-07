@@ -8,7 +8,76 @@ mpiexec -n 2 xterm -e gdb -ex run --args $genEigs -noplot
 
 
 ************************************************
+****** Sun Dec 6, 2026
+
+Run on mac? .. seems ok
+
+Runs for regression testings  
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=cice2.order4 -numEigenValues=128 -shift=-1 -tol=1.0e-12 -show=cicG2O4Ev128.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=cice2.order2 -numEigenValues=128 -shift=-1 -tol=1.0e-12 -show=cicG2O2Ev128.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+
+
+
+OK 
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=cice4.order2 -numEigenValues=256 -shift=-1 -tol=1.0e-12 -show=cicG4O2Ev256.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+
+OK 
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=cice2.order2 -numEigenValues=64 -shift=-1 -tol=1.0e-12 -show=cicG2O4Ev64.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square128.order4 -numEigenValues=256 -shift=-1 -tol=1.0e-12 -show=squareG128O4Ev256.show -orthogonalize=1 -matlabFileName=squareG128O4Ev256 -matlab=1 -go=go 
+
+Eigenvalue   0 : k=   19.73920875 + (-0.0e+00) i lam=    4.44288293 m=1 res=4.30e-11 resbc=0.00e+00
+Eigenvalue   1 : k=   49.34802017 + (-0.0e+00) i lam=    7.02481460 m=2 res=9.65e-12 resbc=0.00e+00
+Eigenvalue   2 : k=   49.34802017 + (-0.0e+00) i lam=    7.02481460 m=2 res=1.54e-11 resbc=0.00e+00
+Eigenvalue   3 : k=   78.95683160 + (-0.0e+00) i lam=    8.88576567 m=1 res=8.11e-12 resbc=0.00e+00
+Eigenvalue   4 : k=   98.69602342 + (-0.0e+00) i lam=    9.93458723 m=2 res=5.02e-12 resbc=0.00e+00
+
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square128.order2 -numEigenValues=256 -shift=-1 -tol=1.0e-12 -show=squareG128O2Ev256.show -orthogonalize=1 -matlabFileName=squareG128O2Ev256 -matlab=1 -go=go 
+
+Eigenvalue   0 : k=   19.73821793 + (-0.0e+00) i lam=    4.44277142 m=1 res=9.86e-12 resbc=0.00e+00
+Eigenvalue   1 : k=   49.33960003 + (-0.0e+00) i lam=    7.02421526 m=2 res=5.03e-12 resbc=0.00e+00
+Eigenvalue   2 : k=   49.33960003 + (-0.0e+00) i lam=    7.02421526 m=2 res=4.13e-12 resbc=0.00e+00
+Eigenvalue   3 : k=   78.94098214 + (-0.0e+00) i lam=    8.88487378 m=1 res=2.37e-12 resbc=0.00e+00
+Eigenvalue   4 : k=   98.65542452 + (-0.0e+00) i lam=    9.93254371 m=2 res=2.57e-12 resbc=0.00e+00
+Eigenvalue   5 : k=   98.65542452 + (-0.0e+00) i lam=    9.93254371 m=2 res=2.47e-12 resbc=0.00e+00
+Eigenvalue   6 : k=  128.25680662 + (-0.0e+00) i lam=   11.32505217 m=2 res=1.92e-12 resbc=0.00e+00
+Eigenvalue   7 : k=  128.25680662 + (-0.0e+00) i lam=   11.32505217 m=2 res=1.89e-12 resbc=0.00e+00
+Eigenvalue   8 : k=  167.65598537 + (-0.0e+00) i lam=   12.94820394 m=2 res=1.55e-12 resbc=0.00e+00
+
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square64.order2 -numEigenValues=256 -shift=-1 -tol=1.0e-12 -show=squareG64O2Ev256.show -orthogonalize=1 -matlabFileName=squareG64O2Ev256 -matlab=1 -go=go 
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square32.order2 -numEigenValues=64 -shift=-1 -tol=1.0e-12 -show=squareG32O2Ev64.show -orthogonalize=1 -matlabFileName=square32O2Ev64 -matlab=1 -go=go 
+
+************************************************
 ****** Sat July 25, 2026
+
+G64 O4 running .. EV=1024 .. running
+setsid $genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=sixteenKnivesGride64.order4.hdf -numEigenValues=1024 -tol=1.0e-14 -bc1=d -show=sixteenKnivesGride64O4EV1024.show -orthogonalize=1 -matlab=0 -go=go
+
+
+
+
+G64 O4 running .. EV=512 done: 
+setsid $genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=sixteenKnivesGride64.order4.hdf -numEigenValues=512 -tol=1.0e-14 -bc1=d -show=sixteenKnivesGride64O4EV512.show -orthogonalize=1 -matlab=0 -go=go
+
+
+
+************************************************
+****** Mon Aug 17, 2026
+
+return to square
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square128.order4 -numEigenValues=256 -shift=-1 -tol=1.0e-12 -show=squareG128O4Ev256.show -orthogonalize=1 -matlabFileName=squareG128O4Ev256 -matlab=1 -go=go 
+
+
+************************************************
+****** Sat July 25, 2026
+
+WAVE-GUIDE
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=square256.order4 -numEigenValues=512 -shift=-1 -tol=1.0e-12 -bc1=r -bc2=r -bc3=d -bc4=d -rbc=SF -show=squareG256O4BrrddSFEv512.show -orthogonalize=0 -solveComplex=1 -matlabFileName=squareG256O4BrrddSFEv512 -matlab=1 -go=go 
 
 TEST CASE ON cgpc
 
@@ -17,7 +86,33 @@ ogen -noplot cicArg -order=2 -inter=e -factor=2
 
 mkdir debug
 
-$genEigs -noplot eigs.cmd -problem=laplace -g=cice2.order2 -numEigenValues=32 -shift=-1 -tol=1.0e-12 -show=cicO4Ev64.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+cp /home/henshw/eigSolvers/cmd/eig.cmd .
+
+$genEigs eigs.cmd -problem=laplace -eigCase=none -g=cice2.order2 -numEigenValues=32 -shift=-1 -tol=1.0e-12 -show=cicO4Ev64.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=halt
+
+$genEigs -noplot eigs.cmd -problem=laplace -eigCase=none -g=cice2.order2 -numEigenValues=64 -shift=-1 -tol=1.0e-12 -show=cicO4Ev64.show -orthogonalize=1 -matlabFileName=junk -matlab=0 -go=go
+
+
+  resid = || A phi - lambda phi ||_max / |lambda| 
+  VECT max-err = max-norm( closest vector in 2 norm to eigenpsace )/( max-norm of phi)  
+  VECT l2-err  =      L2h( closest vector in 2 norm to eigenpsace )/( L2h norm of phi)  
+  lma = sqrt(k), me=exact multiplicity, m=computed multiplicity
+Eigenvalue   0 : k=    3.31898917 + (-0.0e+00) i lam=    1.82180931 m=1 res=4.23e-13 resbc=0.00e+00
+Eigenvalue   1 : k=    3.93473724 + (-0.0e+00) i lam=    1.98361721 m=2 res=4.16e-13 resbc=0.00e+00
+Eigenvalue   2 : k=    3.93480157 + (-0.0e+00) i lam=    1.98363343 m=2 res=5.56e-07 resbc=0.00e+00
+Eigenvalue   3 : k=    5.14400674 + (-0.0e+00) i lam=    2.26804029 m=1 res=3.80e-13 resbc=0.00e+00
+Eigenvalue   4 : k=    6.56025408 + (-0.0e+00) i lam=    2.56129929 m=1 res=2.41e-13 resbc=0.00e+00
+Eigenvalue   5 : k=    8.47558129 + (-0.0e+00) i lam=    2.91128516 m=2 res=1.68e-13 resbc=0.00e+00
+Eigenvalue   6 : k=    8.47559972 + (-0.0e+00) i lam=    2.91128833 m=2 res=2.98e-06 resbc=0.00e+00
+Eigenvalue   7 : k=   10.20698789 + (-0.0e+00) i lam=    3.19483769 m=1 res=2.33e-13 resbc=0.00e+00
+Eigenvalue   8 : k=   12.33333500 + (-0.0e+00) i lam=    3.51188482 m=1 res=1.10e-13 resbc=0.00e+00
+Eigenvalue   9 : k=   12.77060632 + (-0.0e+00) i lam=    3.57359851 m=2 res=1.72e-13 resbc=0.00e+00
+Eigenvalue  10 : k=   12.77096918 + (-0.0e+00) i lam=    3.57364928 m=2 res=1.95e-06 resbc=0.00e+00
+Eigenvalue  11 : k=   13.37955704 + (-0.0e+00) i lam=    3.65780768 m=1 res=1.62e-13 resbc=0.00e+00
+Eigenvalue  12 : k=   15.04070934 + (-0.0e+00) i lam=    3.87823534 m=1 res=1.70e-13 resbc=0.00e+00
+Eigenvalue  13 : k=   17.24971949 + (-0.0e+00) i lam=    4.15327816 m=2 res=2.79e-12 resbc=0.00e+00
+Eigenvalue  14 : k=   17.24987942 + (-0.0e+00) i lam=    4.15329742 m=2 res=3.62e-07 resbc=0.00e+00
+Eigenvalue  15 : k=   17.87605672 + (-0.0e+00) i lam=    4.22800860 m=1 res=8.28e-14 resbc=0.00e+00
 
 
 ************************************************
@@ -2554,8 +2649,6 @@ Eigenvalue  29 : k=   -1.50572597 + (   +3.15494853) i, mult=1, resid=5.10e-12 r
 Eigenvalue  30 : k=   -1.04921965 + (   -3.59233978) i, mult=1, resid=9.89e-12 resbc=3.73e-11
 Eigenvalue  31 : k=   -1.04921965 + (   +3.59233978) i, mult=1, resid=9.89e-12 resbc=3.73e-11
 Eigenvalue  32 : k=   -1.77813701 + (   -3.29852987) i, mult=1, resid=6.13e-12 resbc=6.45e-12
-
-
 
 
 

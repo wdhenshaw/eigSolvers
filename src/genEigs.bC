@@ -1413,7 +1413,7 @@ int main(int argc,char **argv)
       printF("  resid = || A phi - lambda phi ||_max / |lambda| \n");
       printF("  VECT max-err = max-norm( closest vector in 2 norm to eigenpsace )/( max-norm of phi)  \n");
       printF("  VECT l2-err  =      L2h( closest vector in 2 norm to eigenpsace )/( L2h norm of phi)  \n");
-      printF("  lma = sqrt(k), me=exact multiplicity, m=computed multiplicity\n");
+      printF("  lam = sqrt(k), me=exact multiplicity, m=computed multiplicity\n");
       for( int i=0; i<numEigenVectors; i++ )
       {
         // printF("Eigenvalue %d : k=%18.14e + %18.14e I",i,eig(0,i),eig(1,i));
